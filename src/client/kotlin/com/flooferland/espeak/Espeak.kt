@@ -25,10 +25,12 @@ object Espeak {
     }
 
     /** @see EspeakLibNative.espeak_Synth */
-    fun synth(text: String, position: Espeak.Position = Espeak.Position(), flags: Int = CharFlags.Auto.b or Flags.EndPause.b, uniqueId: IntArray? = null, userData: Pointer? = null): Error? {
+    fun synth(text: String, position: Espeak.Position = Espeak.Position(), flags: Int = CharFlags.Utf8.b or Flags.EndPause.b, uniqueId: IntArray? = null, userData: Pointer? = null): Error? {
         val lib = lib ?: return libFailedError
+        // Encode here: JNA would otherwise use the system code page (Cp1251 on Russian Windows)
+        val utf8 = text.toByteArray(Charsets.UTF_8) + 0.toByte()
         val status = lib.espeak_Synth(
-            text, text.toByteArray().size,
+            utf8, utf8.size,
             EspeakLibNative.UnsignedInt(position.start), position.type.int, EspeakLibNative.UnsignedInt(position.end), flags,
             uniqueId, userData
         )

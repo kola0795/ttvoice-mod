@@ -90,7 +90,7 @@ interface EspeakLibNative : Library {
      *      EE_INTERNAL_ERROR.
     */
     fun espeak_Synth(
-        text: String,
+        text: ByteArray,
         size: Int,
         position: UnsignedInt,
         position_type: Int,
