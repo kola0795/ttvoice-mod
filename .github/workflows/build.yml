@@ -52,8 +52,8 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           java-version: |
-            25
             21
+            25
           distribution: temurin
       - name: Build the jar for Fabric 26.3
         run: bash ./gradlew :26.3-fabric:buildAndCollect --no-daemon
