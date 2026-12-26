@@ -18,6 +18,10 @@
     "config.ttvoice.voice": "Voice",
     "config.ttvoice.voice.id": "Voice",
     "config.ttvoice.ui": "UI",
+    "config.ttvoice.elevenlabs": "ElevenLabs",
+    "config.ttvoice.elevenlabs.apiKey": "API key",
+    "config.ttvoice.elevenlabs.voiceId": "Voice ID",
+    "config.ttvoice.elevenlabs.modelId": "Model ID",
     "config.ttvoice.ui.sounds": "Feedback sounds",
     "config.ttvoice.ui.viewHistory": "View speech history",
 

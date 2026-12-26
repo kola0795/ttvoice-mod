@@ -189,7 +189,8 @@ class ConfigScreen(val parent: Screen) : Screen(title) {
             // Special redirect for voice config, since the type changes
             if (categoryValue is VoiceConfig) {
                 when (ModState.config.audio.ttsBackend) {
-                    TTSBackend.Espeak -> categoryValue = categoryValue.espeak
+                    TTSBackend.Espeak,
+                    TTSBackend.ElevenLabs -> categoryValue = categoryValue.espeak
                 }
             }
 

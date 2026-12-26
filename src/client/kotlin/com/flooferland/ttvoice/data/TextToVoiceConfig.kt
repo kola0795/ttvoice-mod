@@ -9,6 +9,7 @@ data class TextToVoiceConfig(
     var voice: VoiceConfig = VoiceConfig(VoiceConfig.Espeak()),
     var audio: AudioConfig = AudioConfig(),
     var ui: UiConfig = UiConfig(),
+    var elevenlabs: ElevenLabsConfig = ElevenLabsConfig(),
 ) {
     // Types
     data class GeneralConfig(
@@ -28,8 +29,15 @@ data class TextToVoiceConfig(
         var sounds: Boolean = true
     )
 
+    data class ElevenLabsConfig(
+        var apiKey: String = "",
+        var voiceId: String = "",
+        var modelId: String = "eleven_multilingual_v2"
+    )
+
     enum class TTSBackend {
-        Espeak
+        Espeak,
+        ElevenLabs
     }
 
     // Scuffed ass methods, but it's the only reliable way to do this

@@ -5,6 +5,8 @@ import com.flooferland.ttvoice.TextToVoiceClient
 import com.flooferland.ttvoice.TextToVoiceClient.LOGGER
 import com.flooferland.ttvoice.TextToVoiceClient.MOD_ID
 import com.flooferland.ttvoice.VcPlugin
+import com.flooferland.ttvoice.ElevenLabs
+import com.flooferland.ttvoice.data.TextToVoiceConfig
 import com.flooferland.ttvoice.data.ModState
 import com.flooferland.ttvoice.figura.FiguraEventPlugin
 import com.flooferland.ttvoice.speech.ISpeaker.Status
@@ -48,6 +50,27 @@ class EspeakSpeaker : ISpeaker {
     }
 
     override fun speak(text: String): Status {
+        val pcm = if (ModState.config.audio.ttsBackend == TextToVoiceConfig.TTSBackend.ElevenLabs) {
+            val config = ModState.config.elevenlabs
+            ElevenLabs.synthesize(text, config.apiKey, config.voiceId, config.modelId)
+                .resampleRate(ElevenLabs.SAMPLE_RATE, OUTPUT_SAMPLERATE)
+        } else {
+            synthesizeEspeak(text)
+        }
+
+        // Starting speech output
+        val speech = SpeechJob(pcm, context)
+        speech.start() {
+            activeJobs.remove(speech)
+            speaking.set(false)
+        }
+        activeJobs.add(speech)
+        speaking.set(true)
+
+        return Status.Success
+    }
+
+    private fun synthesizeEspeak(text: String): ShortArray {
         // Adding the callback so I can get the data
         // TODO: Look into streaming the data into SVC directly from the callback
         val buffers = mutableListOf<ByteArray>()
@@ -72,17 +95,7 @@ class EspeakSpeaker : ISpeaker {
         // Resampling because eSpeak has a silly default sample rate
         // TODO: Look into compiling eSpeak myself and changing its sample rate to skip this step
         val pcm = rawPcm.resampleRate(sampleRate, OUTPUT_SAMPLERATE)
-
-        // Starting speech output
-        val speech = SpeechJob(pcm, context)
-        speech.start() {
-            activeJobs.remove(speech)
-            speaking.set(false)
-        }
-        activeJobs.add(speech)
-        speaking.set(true)
-
-        return Status.Success
+        return pcm
     }
 
     override fun shutUp() {

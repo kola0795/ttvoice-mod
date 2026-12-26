@@ -116,7 +116,9 @@ class SpeechThread(val context: ISpeaker.WorldContext?) : Thread() {
 
     private fun spawnBackend(): ISpeaker {
         return when (ModState.config.audio.ttsBackend) {
-            TextToVoiceConfig.TTSBackend.Espeak -> EspeakSpeaker()
+            // ElevenLabs shares the playback code, eSpeak stays loaded for its voice list
+            TextToVoiceConfig.TTSBackend.Espeak,
+            TextToVoiceConfig.TTSBackend.ElevenLabs -> EspeakSpeaker()
         }
     }
 }
