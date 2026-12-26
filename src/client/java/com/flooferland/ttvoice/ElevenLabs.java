@@ -27,10 +27,19 @@ public final class ElevenLabs {
         if (apiKey.isBlank()) throw new IOException("ElevenLabs: впишите API-ключ в настройках мода");
         if (voiceId.isBlank()) throw new IOException("ElevenLabs: впишите Voice ID в настройках мода");
 
-        String url = baseUrl + "/v1/text-to-speech/"
-                + URLEncoder.encode(voiceId.trim(), StandardCharsets.UTF_8)
-                + "?output_format=pcm_" + SAMPLE_RATE;
-        String body = "{\"text\":" + quote(text) + ",\"model_id\":" + quote(modelId.trim()) + "}";
+        String model = modelId.trim();
+        String url;
+        String body;
+        if (model.startsWith("eleven_v4")) {
+            // v4 models are served by Text to Dialogue, the voice goes in the body
+            url = baseUrl + "/v1/text-to-dialogue";
+            body = "{\"inputs\":[{\"text\":" + quote(text) + ",\"voice_id\":" + quote(voiceId.trim())
+                    + "}],\"model_id\":" + quote(model) + "}";
+        } else {
+            url = baseUrl + "/v1/text-to-speech/" + URLEncoder.encode(voiceId.trim(), StandardCharsets.UTF_8);
+            body = "{\"text\":" + quote(text) + ",\"model_id\":" + quote(model) + "}";
+        }
+        url += "?output_format=pcm_" + SAMPLE_RATE;
 
         HttpRequest request = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(30))
