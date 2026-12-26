@@ -25,7 +25,7 @@ jobs:
         run: |
           git clone --depth 1 https://github.com/espeak-ng/espeak-ng.git
           cd espeak-ng
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DENABLE_TESTS=OFF
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DENABLE_TESTS=OFF ${{ runner.os == 'Windows' && '-DCMAKE_SHARED_LINKER_FLAGS=-static' || '' }}
           cmake --build build --config Release -j 4
           cmake --install build --prefix ./install
           mkdir ../out
@@ -34,6 +34,9 @@ jobs:
             Darwin*) cp -L install/lib/libespeak-ng.dylib ../out/ ;;
             *)       cp install/bin/libespeak-ng.dll ../out/ ;;
           esac
+      - name: Show which DLLs the engine needs
+        if: runner.os == 'Windows'
+        run: objdump -p out/libespeak-ng.dll | grep "DLL Name"
       - uses: actions/upload-artifact@v4
         with:
           name: natives-${{ runner.os }}
